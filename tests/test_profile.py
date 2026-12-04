@@ -201,3 +201,30 @@ def test_deidentification_confirmation_tags_are_allowed(tmp_path: Path):
     buf = io.BytesIO()
     ds.save_as(buf, enforce_file_format=True)
     assert audit_bytes(buf.getvalue(), "marked").ok
+
+
+def test_apply_tolerates_dataset_without_file_meta():
+    """An in-memory Dataset with no file_meta applies cleanly (callers build those)."""
+    import pydicom as pdcm
+
+    ds = pdcm.Dataset()
+    ds.PatientID = "NO-META-1"
+    ds.PatientName = "TEST^NOMETA"
+    ds.Modality = "MG"
+    ds.StudyDate = "20260101"
+    result = apply(ds, KEY)
+    assert result.pseudo_patient_id.startswith("P-")
+    assert str(ds.PatientID) == result.pseudo_patient_id
+    assert len(str(ds.StudyDate)) == 8
+    assert "PatientName" in ds
+
+
+def test_apply_result_names_keywords_without_values():
+    data = make_dicom_bytes(with_phi=True, with_private=True)
+    result = apply(_read(data), KEY)
+    assert "InstitutionName" in result.removed_keywords
+    assert "PatientID" in result.replaced_keywords
+    assert any(k.startswith("private:") for k in result.removed_keywords)
+    joined = " ".join(result.removed_keywords + result.replaced_keywords)
+    for secret in ("TEST", "SECRET", "1980", "2026"):
+        assert secret not in joined

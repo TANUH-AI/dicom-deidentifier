@@ -181,7 +181,8 @@ class ProfileError(Exception):
 
 @dataclass(frozen=True)
 class ApplyResult:
-    """What applying the profile produced: the pseudonyms written, and the counts."""
+    """What applying the profile produced: the pseudonyms written, the counts, and the
+    keyword of every tag removed or replaced (keywords only; values never travel)."""
 
     pseudo_patient_id: str
     pseudo_study_uid: str | None
@@ -189,6 +190,8 @@ class ApplyResult:
     replaced: int = 0
     uids_remapped: int = 0
     dates_shifted: int = 0
+    removed_keywords: tuple[str, ...] = ()
+    replaced_keywords: tuple[str, ...] = ()
 
 
 def patient_reference(dataset: Dataset) -> str:
@@ -211,24 +214,31 @@ def apply(dataset: Dataset, key: bytes) -> ApplyResult:
     p_study = pseudo_study_id(key, study_uid) if study_uid else ""
 
     counts = {"removed": 0, "replaced": 0, "uids_remapped": 0, "dates_shifted": 0}
+    removed_keywords: list[str] = []
+    replaced_keywords: list[str] = []
 
-    meta = dataset.file_meta
-    for elem in list(meta.iterall()):
-        if elem.keyword == "MediaStorageSOPInstanceUID":
-            elem.value = pseudo_uid(key, str(elem.value))
-            counts["uids_remapped"] += 1
-        elif elem.keyword not in FILE_META_KEEP:
-            del meta[elem.tag]
-            counts["removed"] += 1
+    meta = getattr(dataset, "file_meta", None)
+    if meta is not None:
+        for elem in list(meta.iterall()):
+            if elem.keyword == "MediaStorageSOPInstanceUID":
+                elem.value = pseudo_uid(key, str(elem.value))
+                counts["uids_remapped"] += 1
+                replaced_keywords.append("MediaStorageSOPInstanceUID")
+            elif elem.keyword not in FILE_META_KEEP:
+                del meta[elem.tag]
+                counts["removed"] += 1
+                removed_keywords.append(elem.keyword or str(elem.tag))
 
     for elem in list(dataset):
         if elem.tag.is_private:
             del dataset[elem.tag]
             counts["removed"] += 1
+            removed_keywords.append(f"private:{elem.tag}")
             continue
         if elem.VR == "SQ":
             del dataset[elem.tag]
             counts["removed"] += 1
+            removed_keywords.append(keyword_of(elem))
             continue
 
         keyword = elem.keyword or ""
@@ -238,20 +248,25 @@ def apply(dataset: Dataset, key: bytes) -> ApplyResult:
                 continue
             del dataset[elem.tag]
             counts["removed"] += 1
+            removed_keywords.append(keyword_of(elem))
             continue
 
         if action == "X":
             del dataset[elem.tag]
             counts["removed"] += 1
+            removed_keywords.append(keyword_of(elem))
         elif action == "Z":
             elem.value = None
             counts["replaced"] += 1
+            replaced_keywords.append(keyword_of(elem))
         elif action == "U":
             elem.value = pseudo_uid(key, str(elem.value))
             counts["uids_remapped"] += 1
+            replaced_keywords.append(keyword_of(elem))
         elif action == "D":
             elem.value = _shift_date_value(elem.value, shift)
             counts["dates_shifted"] += 1
+            replaced_keywords.append(keyword_of(elem))
         elif action.startswith("R:"):
             param = action[2:]
             if param == "patient":
@@ -261,6 +276,7 @@ def apply(dataset: Dataset, key: bytes) -> ApplyResult:
             elif param == "age_cap":
                 elem.value = _cap_age(elem.value)
             counts["replaced"] += 1
+            replaced_keywords.append(keyword_of(elem))
 
     if "SOPClassUID" in dataset and meta is not None:
         meta.MediaStorageSOPClassUID = dataset.SOPClassUID
@@ -279,8 +295,19 @@ def apply(dataset: Dataset, key: bytes) -> ApplyResult:
     return ApplyResult(
         pseudo_patient_id=p_patient,
         pseudo_study_uid=pseudo_uid(key, study_uid) if study_uid else None,
+        removed_keywords=tuple(removed_keywords),
+        replaced_keywords=tuple(replaced_keywords),
         **counts,
     )
+
+
+def keyword_of(elem: object) -> str:
+    """The element's keyword, or its hex tag: a name to report, never a value."""
+    keyword = getattr(elem, "keyword", "") or ""
+    if keyword:
+        return keyword
+    tag = getattr(elem, "tag", None)
+    return str(tag) if tag is not None else "unknown"
 
 
 def _cap_age(value: object) -> str:
