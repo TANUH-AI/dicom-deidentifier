@@ -14,13 +14,18 @@ inspection, and `--json` for machine-readable output.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import dataclasses
 import hashlib
 import json
 import os
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 from urllib.parse import urlsplit
+
+if TYPE_CHECKING:
+    import httpx2 as httpx
 
 import tanuh_deidentifier
 from tanuh_deidentifier.audit import audit_bytes, audit_file
@@ -134,7 +139,18 @@ def dicom_check(
         return 1
 
     results: list[DicomAuditResult] = []
-    with new_client() as client:
+    has_urls = any(s.kind == "url" for s in resolved)
+    try:
+        client_ctx: contextlib.AbstractContextManager[httpx.Client | None] = (
+            new_client() if has_urls else contextlib.nullcontext(None)
+        )
+    except ModuleNotFoundError:
+        print(
+            "remote sources need the remote extra: uv pip install -e '.[remote]'",
+            file=sys.stderr,
+        )
+        return 1
+    with client_ctx as client:
         for src in resolved:
             if src.kind == "file":
                 results.append(audit_file(Path(src.raw), check_pixels=check_pixels))
@@ -197,7 +213,17 @@ def dicom_deidentify(
     used_names: set[str] = set()
     results = []
 
-    with new_client() as client:
+    try:
+        client_ctx: contextlib.AbstractContextManager[httpx.Client | None] = (
+            new_client() if any(s.kind == "url" for s in resolved) else contextlib.nullcontext(None)
+        )
+    except ModuleNotFoundError:
+        print(
+            "remote sources need the remote extra: uv pip install -e '.[remote]'",
+            file=sys.stderr,
+        )
+        return 1
+    with client_ctx as client:
         for src in resolved:
             dst = _output_path_for(src, target, used_names)
             if src.kind == "file":

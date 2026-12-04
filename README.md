@@ -34,13 +34,16 @@ Exit status is 0 when every file passed (`ok`, or `pixels_unchecked` without
 
 ```bash
 uv venv --python 3.12
-uv pip install -e .            # core: header de-identification
-uv pip install -e ".[ocr]"     # + pixel OCR (rapidocr) and compressed-image decoding
+uv pip install -e .            # core: header de-identification (pydicom + gdcm)
+uv pip install -e ".[ocr]"     # + pixel OCR (rapidocr)
+uv pip install -e ".[remote]"  # + downloading sources over HTTP (httpx2)
 uv pip install -e ".[dev]"     # + test and lint tools
 ```
 
 `python-gdcm` (BSD) decodes JPEG Lossless and JPEG 2000 pixel data; OCR needs it to see
-compressed images at all.
+compressed images at all. The core stays importable in environments that pin `numpy<2` or
+where another package owns the `httpx` name, which is why OCR, remote fetching and their
+dependencies sit behind extras.
 
 ## The profile (`tanuh-dicom-v1`)
 

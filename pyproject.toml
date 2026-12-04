@@ -6,18 +6,19 @@ requires-python = ">=3.12"
 dependencies = [
     "pydicom==3.0.2",
     "python-gdcm==3.2.6",
-    "numpy==2.2.6",
-    "Pillow==11.1.0",
-    "httpx2==2.17.0",
+    "numpy>=1.24,<3",
+    "Pillow>=10.0",
 ]
 
 [project.optional-dependencies]
 ocr = ["rapidocr-onnxruntime==1.4.4"]
+remote = ["httpx2==2.17.0"]
 dev = [
     "pytest>=9.0",
     "ruff>=0.8",
     "mypy>=1.13",
     "rapidocr-onnxruntime==1.4.4",
+    "httpx2==2.17.0",
 ]
 
 [project.scripts]

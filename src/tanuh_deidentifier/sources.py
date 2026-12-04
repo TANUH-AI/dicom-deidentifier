@@ -21,10 +21,11 @@ import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 from urllib.parse import unquote, urlsplit, urlunsplit
 
-import httpx2 as httpx
+if TYPE_CHECKING:
+    import httpx2 as httpx
 
 DICOM_MAX_BYTES = 256 * 1024 * 1024  # mammograms run 40-60 MB; leave headroom
 DICOM_TIMEOUT_SECONDS = 60.0
@@ -70,7 +71,14 @@ def image_key(url: str) -> str:
 
 
 def new_client(timeout: float = DICOM_TIMEOUT_SECONDS) -> httpx.Client:
-    """A client that gives up after `timeout` seconds and never follows a redirect."""
+    """A client that gives up after `timeout` seconds and never follows a redirect.
+
+    `httpx2` is imported here, at call time, because the module is importable for its
+    local-file half without the `remote` extra, and another package may own the `httpx`
+    name in a shared environment.
+    """
+    import httpx2 as httpx
+
     return httpx.Client(timeout=timeout, follow_redirects=False)
 
 
@@ -90,6 +98,8 @@ def fetch(
     body larger than `max_bytes` are not retried, because trying again would get the same
     answer. The error string never carries the URL's query string.
     """
+    import httpx2 as httpx
+
     error = "not attempted"
     for attempt in range(1, attempts + 1):
         if attempt > 1:
