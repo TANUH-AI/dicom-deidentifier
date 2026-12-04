@@ -1,6 +1,6 @@
 """Loading the HMAC key pseudonyms and date shifts derive from.
 
-`load_key` reads the key from the file `--key-file` names, or from the `TANUH_DEID_KEY`
+`load_key` reads the key from the file `--key-file` names, or from the `DICOM_DEID_KEY`
 environment variable, and refuses an empty or unreadable one by raising `MissingKey`, which
 the CLI answers by printing one line and exiting 1 before any file is read.
 
@@ -13,7 +13,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-KEY_ENV = "TANUH_DEID_KEY"
+KEY_ENV = "DICOM_DEID_KEY"
 
 
 class MissingKey(Exception):
@@ -21,7 +21,7 @@ class MissingKey(Exception):
 
 
 def load_key(key_file: str | None) -> bytes:
-    """The raw key bytes for `key_file` or `TANUH_DEID_KEY`; raises `MissingKey` without either.
+    """The raw key bytes for `key_file` or `DICOM_DEID_KEY`; raises `MissingKey` without either.
 
     Surrounding whitespace is stripped, because a trailing newline in a key file is the usual
     way a pasted key goes wrong.

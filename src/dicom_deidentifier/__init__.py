@@ -1,3 +1,3 @@
 """De-identification for training data: DICOM first, on the data lake's profile."""
 
-__version__ = "0.1.4"
+__version__ = "0.2.0"

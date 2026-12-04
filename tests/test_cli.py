@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from tanuh_deidentifier import __version__
-from tanuh_deidentifier.cli import main
-from tanuh_deidentifier.profile import PROFILE_VERSION
+from dicom_deidentifier import __version__
+from dicom_deidentifier.cli import main
+from dicom_deidentifier.profile import PROFILE_VERSION
 from tests.synth import KEY, PATIENT_ID, PATIENT_NAME, make_dicom_bytes, make_text_dicom_bytes
 
 
@@ -58,7 +58,7 @@ def test_check_exit_codes_and_json(
 def test_deidentify_without_key_refuses_to_start(
     tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ):
-    monkeypatch.delenv("TANUH_DEID_KEY", raising=False)
+    monkeypatch.delenv("DICOM_DEID_KEY", raising=False)
     src = tmp_path / "a.dcm"
     src.write_bytes(make_dicom_bytes(with_phi=True))
     assert main(["dicom", "deidentify", str(src), "--out", str(tmp_path / "o")]) == 1
@@ -161,7 +161,7 @@ def test_check_pixels_without_ocr_extra_refuses(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ):
-    import tanuh_deidentifier.pixels as pixels_module
+    import dicom_deidentifier.pixels as pixels_module
 
     src = tmp_path / "a.dcm"
     src.write_bytes(make_dicom_bytes())

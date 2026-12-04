@@ -1,4 +1,4 @@
-"""The `tanuh-deid` command line: `dicom check` and `dicom deidentify`.
+"""The `dicom-deid` command line: `dicom check` and `dicom deidentify`.
 
 `main` parses argv, runs the command and returns the process exit status: 0 when every file
 passed (a deidentify run without `--check-pixels` counts `pixels_unchecked` as passing), 1
@@ -27,12 +27,12 @@ from urllib.parse import urlsplit
 if TYPE_CHECKING:
     import httpx2 as httpx
 
-import tanuh_deidentifier
-from tanuh_deidentifier.audit import audit_bytes, audit_file
-from tanuh_deidentifier.dicom import deidentify_bytes, deidentify_file
-from tanuh_deidentifier.keys import MissingKey, load_key
-from tanuh_deidentifier.manifest import write_manifest
-from tanuh_deidentifier.models import (
+import dicom_deidentifier
+from dicom_deidentifier.audit import audit_bytes, audit_file
+from dicom_deidentifier.dicom import deidentify_bytes, deidentify_file
+from dicom_deidentifier.keys import MissingKey, load_key
+from dicom_deidentifier.manifest import write_manifest
+from dicom_deidentifier.models import (
     FAILED,
     DicomAuditResult,
     DicomDeidentifyResult,
@@ -40,9 +40,9 @@ from tanuh_deidentifier.models import (
     ManifestRow,
     Severity,
 )
-from tanuh_deidentifier.pixels import PixelOcrUnavailable, ensure_ocr_available
-from tanuh_deidentifier.profile import PROFILE_VERSION
-from tanuh_deidentifier.sources import (
+from dicom_deidentifier.pixels import PixelOcrUnavailable, ensure_ocr_available
+from dicom_deidentifier.profile import PROFILE_VERSION
+from dicom_deidentifier.sources import (
     DicomSource,
     DicomSourceRefused,
     fetch_dicom,
@@ -54,7 +54,7 @@ REVIEW_SUBDIR = "_review"
 
 
 def main(argv: list[str] | None = None) -> int:
-    """The `tanuh-deid` entry point; returns the process exit status."""
+    """The `dicom-deid` entry point; returns the process exit status."""
     parser = _parser()
     args = parser.parse_args(argv)
     if args.command == "dicom" and args.dicom_command == "check":
@@ -75,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="tanuh-deid", description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(prog="dicom-deid", description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
     dicom = commands.add_parser("dicom", help="de-identify and verify DICOM files")
     dicom_commands = dicom.add_subparsers(dest="dicom_command", required=True)
@@ -105,7 +105,7 @@ def _parser() -> argparse.ArgumentParser:
     deid.add_argument(
         "--key-file",
         required=False,
-        help="file holding the HMAC key (or set TANUH_DEID_KEY)",
+        help="file holding the HMAC key (or set DICOM_DEID_KEY)",
     )
     deid.add_argument(
         "--allow-prefix",
@@ -252,7 +252,7 @@ def dicom_deidentify(
             results.append(result)
 
     rows = [
-        ManifestRow.from_result(result, PROFILE_VERSION, tanuh_deidentifier.__version__)
+        ManifestRow.from_result(result, PROFILE_VERSION, dicom_deidentifier.__version__)
         for result in results
     ]
     csv_path, json_path = write_manifest(target, rows)

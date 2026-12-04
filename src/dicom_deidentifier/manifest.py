@@ -1,6 +1,6 @@
 """The manifest a deidentify run writes: one row per source, no real identifiers.
 
-`ManifestRow` (from `tanuh_deidentifier.models`) is the row; `write_manifest` writes every
+`ManifestRow` (from `dicom_deidentifier.models`) is the row; `write_manifest` writes every
 row to `DIR/manifest.csv` and `DIR/manifest.json`. Columns are the redacted source key, the
 output path relative to `DIR`, the pseudonymous patient ID and study UID, the status, the
 finding codes (codes only, never values), and the profile and tool versions.
@@ -16,7 +16,7 @@ import csv
 import json
 from pathlib import Path
 
-from tanuh_deidentifier.models import ManifestRow
+from dicom_deidentifier.models import ManifestRow
 
 CSV_NAME = "manifest.csv"
 COLUMNS = (

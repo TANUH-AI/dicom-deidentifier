@@ -9,10 +9,10 @@ from pathlib import Path
 import pydicom
 from pydicom.sequence import Sequence
 
-from tanuh_deidentifier import pseudonym
-from tanuh_deidentifier.audit import audit_bytes
-from tanuh_deidentifier.dicom import deidentify_bytes
-from tanuh_deidentifier.profile import AGE_CAP_YEARS, apply
+from dicom_deidentifier import pseudonym
+from dicom_deidentifier.audit import audit_bytes
+from dicom_deidentifier.dicom import deidentify_bytes
+from dicom_deidentifier.profile import AGE_CAP_YEARS, apply
 from tests.synth import KEY, PATIENT_ID, STUDY_UID, make_dicom_bytes
 
 
@@ -174,7 +174,7 @@ def test_study_description_generic(tmp_path: Path):
 
 
 def test_age_cap_unit_variants():
-    from tanuh_deidentifier.profile import _cap_age
+    from dicom_deidentifier.profile import _cap_age
 
     assert _cap_age("095Y") == "085Y"
     assert _cap_age("070Y") == "070Y"
@@ -183,7 +183,7 @@ def test_age_cap_unit_variants():
 
 
 def test_shift_drops_time_components_and_rejects_garbage():
-    from tanuh_deidentifier.profile import _shift_date_value
+    from dicom_deidentifier.profile import _shift_date_value
 
     assert _shift_date_value("20260101", 10) == "20260111"
     assert _shift_date_value("20260101143000", 10) == "20260111"  # time of day dropped
@@ -197,7 +197,7 @@ def test_deidentification_confirmation_tags_are_allowed(tmp_path: Path):
     assert result.ok
     ds = _read(Path(result.output_rel).read_bytes())
     ds.PatientIdentityRemoved = "YES"
-    ds.DeidentificationMethod = "tanuh-dicom-v1"
+    ds.DeidentificationMethod = "dicom-v1"
     buf = io.BytesIO()
     ds.save_as(buf, enforce_file_format=True)
     assert audit_bytes(buf.getvalue(), "marked").ok

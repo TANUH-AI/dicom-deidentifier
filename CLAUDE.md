@@ -1,7 +1,7 @@
-# tanuh-deidentifier
+# dicom-deidentifier
 
-De-identification for training data. One DICOM de-identification standard for Tanuh:
-this tool and the data lake follow the same profile.
+De-identification for training data. One DICOM de-identification profile, applied and
+verified the same way everywhere it is used.
 
 ## Comments and docstrings
 

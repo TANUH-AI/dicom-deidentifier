@@ -1,11 +1,11 @@
-"""Verify a DICOM file complies with the profile in `tanuh_deidentifier.profile`.
+"""Verify a DICOM file complies with the profile in `dicom_deidentifier.profile`.
 
 `audit_file` reads a DICOM file from disk and `audit_bytes` raw DICOM bytes; both return a
 `DicomAuditResult` naming every finding, walking top-level elements and file meta. A file
 fails when it carries a tag the profile does not allow, a private tag, a sequence, an
 identifier that is not a pseudonym, a UID that is not in remapped form, a date that is not
 empty or a shifted 8-digit value, a surviving time of day, or an uncapped `PatientAge`.
-With `check_pixels`, `tanuh_deidentifier.pixels` also inspects the image for burned-in text.
+With `check_pixels`, `dicom_deidentifier.pixels` also inspects the image for burned-in text.
 
 A finding carries the tag, keyword and a short reason, and that is all: values are never
 copied into findings or error messages, so a report can be shown where the patient data it
@@ -21,14 +21,14 @@ from pathlib import Path
 import pydicom
 from pydicom.dataset import Dataset
 
-from tanuh_deidentifier.models import DicomAuditResult, DicomFinding, Severity
-from tanuh_deidentifier.profile import (
+from dicom_deidentifier.models import DicomAuditResult, DicomFinding, Severity
+from dicom_deidentifier.profile import (
     ACTIONS,
     AGE_CAP_YEARS,
     FILE_META_KEEP,
     KEEP_AS_IS,
 )
-from tanuh_deidentifier.pseudonym import PSEUDO_PATIENT_RE, PSEUDO_UID_RE
+from dicom_deidentifier.pseudonym import PSEUDO_PATIENT_RE, PSEUDO_UID_RE
 
 _DATE_ONLY_RE = re.compile(r"^\d{8}$")
 _AGE_YEARS_RE = re.compile(r"^(\d{1,3})Y$")
@@ -62,7 +62,7 @@ def audit_bytes(data: bytes, source_key: str, *, check_pixels: bool = False) -> 
         return _invalid(source_key, "invalid_dicom", f"Invalid DICOM data: {type(error).__name__}")
 
     if check_pixels:
-        from tanuh_deidentifier.pixels import (
+        from dicom_deidentifier.pixels import (
             PixelOcrUnavailable,
             check_pixels_dataset,
         )

@@ -22,14 +22,14 @@ from datetime import date, datetime
 
 from pydicom.dataset import Dataset
 
-from tanuh_deidentifier.pseudonym import (
+from dicom_deidentifier.pseudonym import (
     date_shift_days,
     pseudo_patient_id,
     pseudo_study_id,
     pseudo_uid,
 )
 
-PROFILE_VERSION = "tanuh-dicom-v1"
+PROFILE_VERSION = "dicom-v1"
 AGE_CAP_YEARS = 85  # the lake caps at 85+ for its IEC submission; 89 (HIPAA) would need a bump
 _AGE_RE = re.compile(r"^(\d{1,3})([DWMY]?)$")
 _REVIEW_FLAG_TAG = (0x0028, 0x0301)  # BurnedInAnnotation

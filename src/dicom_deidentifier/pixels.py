@@ -23,7 +23,7 @@ import numpy as np
 from PIL import Image
 from pydicom.dataset import Dataset
 
-from tanuh_deidentifier.models import DicomFinding, Severity
+from dicom_deidentifier.models import DicomFinding, Severity
 
 ALLOWED_ORIENTATION_MARKERS: frozenset[str] = frozenset(
     {

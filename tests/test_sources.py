@@ -7,7 +7,7 @@ from pathlib import Path
 import httpx2 as httpx
 import pytest
 
-from tanuh_deidentifier.sources import (
+from dicom_deidentifier.sources import (
     DicomSource,
     DicomSourceRefused,
     fetch_dicom,

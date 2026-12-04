@@ -8,9 +8,9 @@ from pathlib import Path
 import pydicom
 import pytest
 
-from tanuh_deidentifier.audit import audit_bytes
-from tanuh_deidentifier.models import Severity
-from tanuh_deidentifier.pixels import (
+from dicom_deidentifier.audit import audit_bytes
+from dicom_deidentifier.models import Severity
+from dicom_deidentifier.pixels import (
     BURNED_IN_TEXT,
     PIXEL_DECODE_ERROR,
     check_pixels_dataset,
@@ -20,7 +20,7 @@ from tests.synth import KEY, make_multiframe_bytes, make_text_dicom_bytes
 
 def test_marker_only_text_passes(monkeypatch: pytest.MonkeyPatch):
     """A stubbed engine that reads only markers must produce no findings."""
-    import tanuh_deidentifier.pixels as pixels_module
+    import dicom_deidentifier.pixels as pixels_module
 
     box = [[0, 0], [10, 0], [10, 10], [0, 10]]
 
@@ -42,7 +42,7 @@ def test_marker_only_text_passes(monkeypatch: pytest.MonkeyPatch):
 
 
 def test_non_marker_text_flagged_without_echoing_it(monkeypatch: pytest.MonkeyPatch):
-    import tanuh_deidentifier.pixels as pixels_module
+    import dicom_deidentifier.pixels as pixels_module
 
     box = [[0, 0], [10, 0], [10, 10], [0, 10]]
 
@@ -70,7 +70,7 @@ def test_non_marker_text_flagged_without_echoing_it(monkeypatch: pytest.MonkeyPa
 def test_multiframe_sampling_first_middle_last(monkeypatch: pytest.MonkeyPatch):
     import numpy as np
 
-    import tanuh_deidentifier.pixels as pixels_module
+    import dicom_deidentifier.pixels as pixels_module
 
     seen_shapes: list[tuple[int, ...]] = []
 
@@ -108,7 +108,7 @@ def test_undecodable_pixel_data_is_an_error(tmp_path: Path):
 @pytest.mark.slow_ocr
 def test_real_ocr_clean_vs_burned_in_text(tmp_path: Path):
     # Audit pixel behaviour on already-de-identified bytes, so header findings cannot mask it.
-    from tanuh_deidentifier.dicom import deidentify_bytes
+    from dicom_deidentifier.dicom import deidentify_bytes
 
     def deidentified(data: bytes, name: str) -> bytes:
         result = deidentify_bytes(

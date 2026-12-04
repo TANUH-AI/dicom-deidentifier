@@ -8,9 +8,9 @@ from pathlib import Path
 import pydicom
 import pytest
 
-from tanuh_deidentifier.audit import audit_bytes, audit_file
-from tanuh_deidentifier.dicom import deidentify_bytes, deidentify_file
-from tanuh_deidentifier.models import FAILED, NEEDS_REVIEW, OK, PIXELS_UNCHECKED
+from dicom_deidentifier.audit import audit_bytes, audit_file
+from dicom_deidentifier.dicom import deidentify_bytes, deidentify_file
+from dicom_deidentifier.models import FAILED, NEEDS_REVIEW, OK, PIXELS_UNCHECKED
 from tests.synth import KEY, make_dicom_bytes, make_text_dicom_bytes
 
 
@@ -53,7 +53,7 @@ def test_audit_reports_invalid_and_truncated_files():
 
 
 def test_audit_reports_pixel_ocr_error_without_failing_batch(monkeypatch):
-    import tanuh_deidentifier.pixels as pixels_module
+    import dicom_deidentifier.pixels as pixels_module
 
     def explode(dataset: object) -> tuple[object, ...]:
         raise RuntimeError("ocr boom")

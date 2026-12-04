@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from tanuh_deidentifier.keys import KEY_ENV, MissingKey, load_key
+from dicom_deidentifier.keys import KEY_ENV, MissingKey, load_key
 
 
 def test_key_from_file(tmp_path: Path):

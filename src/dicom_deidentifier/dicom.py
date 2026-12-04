@@ -1,6 +1,6 @@
 """De-identify DICOM files under the profile, verify them, and route them to output or review.
 
-`deidentify_file` reads one file, applies `tanuh_deidentifier.profile.apply` in a private
+`deidentify_file` reads one file, applies `dicom_deidentifier.profile.apply` in a private
 temporary directory, audits the result, and writes it to `dst` only when the audit passes;
 a file whose pixels OCR flags (or cannot decode, or that declares `BurnedInAnnotation=YES`)
 is written under `review_dir` instead for a person to rule on. `deidentify_bytes` does the
@@ -22,8 +22,8 @@ from pathlib import Path
 
 import pydicom
 
-from tanuh_deidentifier.audit import audit_file
-from tanuh_deidentifier.models import (
+from dicom_deidentifier.audit import audit_file
+from dicom_deidentifier.models import (
     FAILED,
     NEEDS_REVIEW,
     OK,
@@ -32,8 +32,8 @@ from tanuh_deidentifier.models import (
     DicomDeidentifyResult,
     Severity,
 )
-from tanuh_deidentifier.pixels import BURNED_IN_TEXT, PIXEL_DECODE_ERROR
-from tanuh_deidentifier.profile import ProfileError, apply, declares_burned_in
+from dicom_deidentifier.pixels import BURNED_IN_TEXT, PIXEL_DECODE_ERROR
+from dicom_deidentifier.profile import ProfileError, apply, declares_burned_in
 
 _REVIEW_CODES = {BURNED_IN_TEXT, PIXEL_DECODE_ERROR}
 
@@ -88,7 +88,7 @@ def deidentify_bytes(
     except ProfileError as error:
         return _failed(source_key, str(error))
 
-    with tempfile.TemporaryDirectory(prefix="tanuh-deid-") as work:
+    with tempfile.TemporaryDirectory(prefix="dicom-deid-") as work:
         tmp_path = Path(work) / "out.dcm"
         try:
             dataset.save_as(tmp_path, enforce_file_format=True)
