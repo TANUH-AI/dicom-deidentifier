@@ -86,6 +86,8 @@ KEEP_AS_IS: frozenset[str] = frozenset(
         "LargestImagePixelValue",
         "PixelPaddingValue",
         "BurnedInAnnotation",  # kept so 'YES' can route the file to review
+        "PatientIdentityRemoved",  # PS3.15's own confirmation tags; the values a
+        "DeidentificationMethod",  # de-identifier writes here are not PHI
         "PresentationLUTShape",
         "VOILUTFunction",
         # technical must-haves the lake's file_meta sync relies on or pydicom needs to decode:

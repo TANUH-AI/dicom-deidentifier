@@ -189,3 +189,15 @@ def test_shift_drops_time_components_and_rejects_garbage():
     assert _shift_date_value("20260101143000", 10) == "20260111"  # time of day dropped
     assert _shift_date_value("not-a-date", 10) == ""
     assert _shift_date_value("", 10) == ""
+
+
+def test_deidentification_confirmation_tags_are_allowed(tmp_path: Path):
+    """PS3.15's own markers survive the profile and pass the audit."""
+    result = _deid(make_dicom_bytes(with_phi=True), tmp_path, "confirm")
+    assert result.ok
+    ds = _read(Path(result.output_rel).read_bytes())
+    ds.PatientIdentityRemoved = "YES"
+    ds.DeidentificationMethod = "tanuh-dicom-v1"
+    buf = io.BytesIO()
+    ds.save_as(buf, enforce_file_format=True)
+    assert audit_bytes(buf.getvalue(), "marked").ok
